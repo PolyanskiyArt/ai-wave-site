@@ -564,7 +564,7 @@
             <h3 class="text-lg font-semibold text-zinc-200" data-i18n="pricing.starter.name">Starter</h3>
             <p class="text-sm text-zinc-500 mt-1" data-i18n="pricing.starter.tagline">Everything you need to start creating.</p>
             <div class="mt-5 flex items-baseline gap-2">
-              <span class="text-4xl sm:text-5xl font-extrabold text-white">$19</span>
+              <span class="text-4xl sm:text-5xl font-extrabold text-white" data-pay-price="starter">$19</span>
               <span class="text-sm text-zinc-500" data-i18n="pricing.once">one-time</span>
             </div>
             <ul class="mt-6 space-y-3 text-sm text-zinc-300 flex-1">
@@ -572,10 +572,12 @@
               <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.starter.f2">Auto-install model wizard</span></li>
               <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.starter.f3">Launch instructions</span></li>
             </ul>
-            <!-- LAVA.TOP LINK — REPLACE https://lava.top/REPLACE_STARTER_LINK with your Starter checkout URL -->
-            <a href="https://lava.top/REPLACE_STARTER_LINK" target="_blank" rel="noopener noreferrer"
-               class="btn btn-ghost mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block" data-i18n="pricing.starter.cta">
-              Buy Starter — $19
+            <!-- PAYMENT LINK (region-aware) — replace placeholders with real checkout URLs:
+                 RU / ₽ (Russian card / SBP):  https://lava.ru/REPLACE_RU_STARTER
+                 INTL / $ (Lava.top):          https://lava.top/REPLACE_INTL_STARTER -->
+            <a id="pay-starter" href="https://lava.top/REPLACE_INTL_STARTER" target="_blank" rel="noopener noreferrer"
+               class="btn btn-ghost mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block">
+              Buy now
             </a>
           </div>
 
@@ -585,7 +587,7 @@
             <h3 class="text-lg font-semibold text-white" data-i18n="pricing.pro.name">Pro Creator</h3>
             <p class="text-sm text-zinc-400 mt-1" data-i18n="pricing.pro.tagline">Maximum output, zero recurring cost.</p>
             <div class="mt-5 flex items-baseline gap-2">
-              <span class="text-4xl sm:text-5xl font-extrabold gradient-text">$29</span>
+              <span class="text-4xl sm:text-5xl font-extrabold gradient-text" data-pay-price="pro">$29</span>
               <span class="text-sm text-zinc-500" data-i18n="pricing.once">one-time</span>
             </div>
             <ul class="mt-6 space-y-3 text-sm text-zinc-200 flex-1">
@@ -594,13 +596,25 @@
               <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f3">Vertical Shorts templates</span></li>
               <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f4">Lifetime updates</span></li>
             </ul>
-            <!-- LAVA.TOP LINK — REPLACE https://lava.top/REPLACE_PRO_LINK with your Pro checkout URL -->
-            <a href="https://lava.top/REPLACE_PRO_LINK" target="_blank" rel="noopener noreferrer"
-               class="btn btn-gradient mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block" data-i18n="pricing.pro.cta">
-              Buy Pro Creator — $29
+            <!-- PAYMENT LINK (region-aware) — replace placeholders with real checkout URLs:
+                 RU / ₽ (Russian card / SBP):  https://lava.ru/REPLACE_RU_PRO
+                 INTL / $ (Lava.top):          https://lava.top/REPLACE_INTL_PRO -->
+            <a id="pay-pro" href="https://lava.top/REPLACE_INTL_PRO" target="_blank" rel="noopener noreferrer"
+               class="btn btn-gradient mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block">
+              Buy now
             </a>
           </div>
 
+        </div>
+
+        <!-- Small payment toggle for browser-language / card-region mismatch -->
+        <div class="mt-6 text-center">
+          <button type="button" id="pay-toggle"
+                  class="text-xs text-zinc-500 hover:text-cyan-400 underline underline-offset-2 transition-colors"
+                  aria-pressed="false">
+            Оплата зарубежной картой ($)? / Pay with Russian card (₽)?
+          </button>
+          <span id="pay-current" class="block mt-1 text-[11px] text-zinc-600"></span>
         </div>
       </div>
     </section>
@@ -762,10 +776,10 @@
         'pricing.subtitle': 'No subscriptions, no monthly fees, no usage limits.', 'pricing.once': 'one-time',
         'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Everything you need to start creating.',
         'pricing.starter.f1': 'AI Wave Studio app (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Auto-install model wizard', 'pricing.starter.f3': 'Launch instructions',
-        'pricing.starter.cta': 'Buy Starter — $19',
         'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Best Value', 'pricing.pro.tagline': 'Maximum output, zero recurring cost.',
         'pricing.pro.f1': 'Everything in Starter', 'pricing.pro.f2': 'Pack of 100 proven FLUX / video prompts', 'pricing.pro.f3': 'Vertical Shorts templates', 'pricing.pro.f4': 'Lifetime updates',
-        'pricing.pro.cta': 'Buy Pro Creator — $29',
+
+        'pay.buyNow': 'Buy now', 'pay.rubLabel': 'Pay with Russian card (₽)',
 
         'faq.kicker': 'FAQ', 'faq.title': 'Frequently asked questions',
         'faq.q1': 'Will my laptop work without a discrete graphics card?', 'faq.a1': "Yes — there's an automatic CPU-only mode. The app detects your hardware and runs without a video card.",
@@ -826,10 +840,10 @@
         'pricing.subtitle': 'Sin suscripciones, sin cuotas mensuales, sin límites de uso.', 'pricing.once': 'pago único',
         'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Todo lo que necesitas para empezar a crear.',
         'pricing.starter.f1': 'App AI Wave Studio (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Asistente de instalación automática de modelos', 'pricing.starter.f3': 'Instrucciones de inicio',
-        'pricing.starter.cta': 'Comprar Starter — $19',
         'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Mejor valor', 'pricing.pro.tagline': 'Máximo rendimiento, cero coste recurrente.',
         'pricing.pro.f1': 'Todo lo de Starter', 'pricing.pro.f2': 'Pack de 100 prompts probados para FLUX / vídeo', 'pricing.pro.f3': 'Plantillas verticales para Shorts', 'pricing.pro.f4': 'Actualizaciones de por vida',
-        'pricing.pro.cta': 'Comprar Pro Creator — $29',
+
+        'pay.buyNow': 'Comprar ahora', 'pay.rubLabel': 'Pagar con tarjeta rusa (₽)',
 
         'faq.kicker': 'FAQ', 'faq.title': 'Preguntas frecuentes',
         'faq.q1': '¿Funcionará mi portátil sin tarjeta gráfica dedicada?', 'faq.a1': 'Sí, hay un modo automático solo para CPU. La app detecta tu hardware y funciona sin tarjeta gráfica.',
@@ -890,10 +904,10 @@
         'pricing.subtitle': 'Без подписок, без ежемесячных платежей, без лимитов.', 'pricing.once': 'единоразово',
         'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Всё необходимое, чтобы начать создавать.',
         'pricing.starter.f1': 'Программа AI Wave Studio (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Мастер автоустановки моделей', 'pricing.starter.f3': 'Инструкция запуска',
-        'pricing.starter.cta': 'Купить Starter — $19',
         'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Best Value', 'pricing.pro.tagline': 'Максимум результата, ноль повторяющихся расходов.',
         'pricing.pro.f1': 'Всё из Starter', 'pricing.pro.f2': 'Пак из 100 проверенных промптов для FLUX/видео', 'pricing.pro.f3': 'Шаблоны для вертикальных Shorts', 'pricing.pro.f4': 'Пожизненные обновления',
-        'pricing.pro.cta': 'Купить Pro Creator — $29',
+
+        'pay.buyNow': 'Купить сейчас', 'pay.rubLabel': 'Оплатить картой РФ / СБП',
 
         'faq.kicker': 'FAQ', 'faq.title': 'Частые вопросы',
         'faq.q1': 'Потянет ли мой ноутбук без дискретной видеокарты?', 'faq.a1': 'Да, есть автоматический режим для CPU. Программа сама определяет оборудование и работает без видеокарты.',
@@ -977,10 +991,25 @@
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved && translations[saved]) return saved;
       } catch (e) { /* storage unavailable */ }
-      // 2. Browser language auto-detection, fallback EN
-      var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-      if (nav.indexOf('ru') === 0) return 'ru';
-      if (nav.indexOf('es') === 0) return 'es';
+      // 2. Browser language auto-detection, fallback EN.
+      //    Inspect navigator.language AND navigator.languages (+ userLanguage).
+      //    ru* -> RU, es* -> ES, anything else -> EN. Only runs if the user
+      //    hasn't manually picked a language (no saved value in localStorage).
+      var sources = [];
+      try {
+        if (navigator.languages && navigator.languages.length) {
+          sources = sources.concat(Array.prototype.slice.call(navigator.languages));
+        }
+      } catch (e) { /* ignore */ }
+      if (navigator.language) sources.push(navigator.language);
+      if (navigator.userLanguage) sources.push(navigator.userLanguage);
+      if (!sources.length) return 'en';
+      // Prefer an explicit Russian/Spanish match anywhere in the list, else EN.
+      for (var i = 0; i < sources.length; i++) {
+        var v = (sources[i] || '').toLowerCase();
+        if (v.indexOf('ru') === 0) return 'ru';
+        if (v.indexOf('es') === 0) return 'es';
+      }
       return 'en'; // fallback
     }
 
@@ -1015,12 +1044,17 @@
         langBtns[m].classList.toggle('active', active);
         langBtns[m].setAttribute('aria-pressed', active ? 'true' : 'false');
       }
+      // Re-apply region-aware pricing (currency, links, button labels, toggle)
+      renderPricing();
     }
 
     function setLang(lang) {
       if (!translations[lang]) lang = 'en';
       currentLang = lang;
       try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+      // Payment region defaults from UI language (RU -> ₽/Lava.ru, else $/Lava.top);
+      // reset to that default on language change. The user can re-toggle after.
+      payRegion = defaultPayRegion(lang);
       applyTranslations();
     }
 
@@ -1028,6 +1062,64 @@
     var langButtons = document.querySelectorAll('.lang-btn');
     for (var li = 0; li < langButtons.length; li++) {
       langButtons[li].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+    }
+
+    /* ---------------------------------------------------------------
+       Region-aware payments.
+       Rule: active language RU -> rubles + Lava.ru; any other language
+       -> dollars + Lava.top. Defaults come from the UI language and can be
+       overridden with the small toggle under the payment buttons.
+       --------------------------------------------------------------- */
+    var PAY = {
+      starter: {
+        usd: '$19', rub: '1 790 ₽',
+        usdLink: 'https://lava.top/REPLACE_INTL_STARTER',  // replace with your international checkout
+        rubLink: 'https://lava.ru/REPLACE_RU_STARTER'      // replace with your Russian (Lava.ru) checkout
+      },
+      pro: {
+        usd: '$29', rub: '2 490 ₽',
+        usdLink: 'https://lava.top/REPLACE_INTL_PRO',      // replace with your international checkout
+        rubLink: 'https://lava.ru/REPLACE_RU_PRO'          // replace with your Russian (Lava.ru) checkout
+      }
+    };
+    var payRegion = 'usd'; // 'usd' | 'rub'
+
+    function defaultPayRegion(lang) { return lang === 'ru' ? 'rub' : 'usd'; }
+
+    function payLabel() {
+      // Button text follows the active UI language (requirement):
+      //   RU -> «Оплатить картой РФ / СБП», EN -> «Buy now», ES -> «Comprar ahora».
+      // Currency + payment link follow `payRegion` (default from language + toggle).
+      if (currentLang === 'ru') return t('pay.rubLabel');
+      return t('pay.buyNow');
+    }
+
+    function renderPricing() {
+      // Prices + currency
+      var priceNodes = document.querySelectorAll('[data-pay-price]');
+      for (var i = 0; i < priceNodes.length; i++) {
+        var item = PAY[priceNodes[i].getAttribute('data-pay-price')];
+        if (item) priceNodes[i].textContent = (payRegion === 'rub') ? item.rub : item.usd;
+      }
+      // Payment links + button labels
+      var starter = document.getElementById('pay-starter');
+      var pro = document.getElementById('pay-pro');
+      if (starter) { starter.setAttribute('href', payRegion === 'rub' ? PAY.starter.rubLink : PAY.starter.usdLink); starter.textContent = payLabel(); }
+      if (pro) { pro.setAttribute('href', payRegion === 'rub' ? PAY.pro.rubLink : PAY.pro.usdLink); pro.textContent = payLabel(); }
+      // Toggle state + current region indicator
+      var toggle = document.getElementById('pay-toggle');
+      if (toggle) toggle.setAttribute('aria-pressed', payRegion === 'rub' ? 'true' : 'false');
+      var current = document.getElementById('pay-current');
+      if (current) current.textContent = (payRegion === 'rub') ? '₽ · Lava.ru' : '$ · Lava.top';
+    }
+
+    // Wire payment toggle (under payment buttons)
+    var payToggle = document.getElementById('pay-toggle');
+    if (payToggle) {
+      payToggle.addEventListener('click', function () {
+        payRegion = (payRegion === 'rub') ? 'usd' : 'rub';
+        renderPricing();
+      });
     }
 
     /* ---------------------------------------------------------------
@@ -1116,6 +1208,7 @@
        Init
     --------------------------------------------------------------- */
     currentLang = detectLang();
+    payRegion = defaultPayRegion(currentLang);
     applyTranslations();
 
   })();
