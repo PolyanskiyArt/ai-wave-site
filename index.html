@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Wave Studio — Multilingual AI Video Generator, 100% Local</title>
+  <meta name="description" content="AI Wave Studio: local desktop app that auto-generates multilingual YouTube & Shorts videos. FLUX.1-schnell visuals, Piper voiceover, EN/ES/RU translation, Full HD + subtitles. One-time license, no monthly fees." />
+  <meta name="theme-color" content="#09090b" />
+  <!-- Inline SVG favicon: neon wave -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 16c3-6 5-6 8 0s5 6 8 0 5-6 8 0' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M2 22c3-4 5-4 8 0s5 4 8 0 5-4 8 0' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E" />
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (no build step; works on Cloudflare Pages / GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind configuration
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { cyan: '#22d3ee', violet: '#8b5cf6' },
+            ink: '#09090b',
+            card: '#121216'
+          },
+          borderRadius: { xl: '0.875rem', '2xl': '1.25rem' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ---------- Base ---------- */
+    :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    /* Anchor offset under sticky header */
+    section[id] { scroll-margin-top: 5.5rem; }
+    ::selection { background: rgba(34, 211, 238, 0.25); }
+
+    /* ---------- Reusable premium pieces ---------- */
+    .gradient-text {
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gradient-bg { background: linear-gradient(90deg, #22d3ee, #8b5cf6); }
+    .card {
+      background-color: #121216;
+      border: 1px solid #27272a; /* border-zinc-800 */
+      border-radius: 1rem;
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow: 0 12px 40px -12px rgba(34, 211, 238, 0.18);
+    }
+    /* Neon framed card (Pro tier) */
+    .neon-card {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(#121216, #121216) padding-box,
+        linear-gradient(90deg, #22d3ee, #8b5cf6) border-box;
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.15), 0 16px 48px -16px rgba(139, 92, 246, 0.45);
+    }
+    .neon-card:hover { box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 20px 56px -14px rgba(34, 211, 238, 0.35); }
+
+    /* Buttons */
+    .btn { transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-gradient {
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      color: #0a0a0a;
+      font-weight: 700;
+      box-shadow: 0 8px 30px -8px rgba(139, 92, 246, 0.55);
+    }
+    .btn-gradient:hover { box-shadow: 0 12px 40px -8px rgba(34, 211, 238, 0.55); filter: brightness(1.05); }
+    .btn-ghost { border: 1px solid #3f3f46; color: #e4e4e7; background: rgba(255,255,255,0.02); }
+    .btn-ghost:hover { border-color: #22d3ee; background: rgba(34, 211, 238, 0.06); }
+
+    /* Hero ambient glow */
+    .hero-glow::before, .hero-glow::after {
+      content: ""; position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .5; pointer-events: none; z-index: 0;
+    }
+    .hero-glow::before { width: 420px; height: 420px; background: #22d3ee; top: -120px; left: -120px; opacity: .12; }
+    .hero-glow::after  { width: 480px; height: 480px; background: #8b5cf6; top: -80px; right: -140px; opacity: .14; }
+
+    /* ---------- CSS app-screenshot mockup ---------- */
+    .mockup {
+      background: #0b0b0e;
+      border: 1px solid #27272a;
+      border-radius: 0.875rem;
+      overflow: hidden;
+      box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.02);
+    }
+    .mockup-bar { height: 38px; background: #141418; border-bottom: 1px solid #27272a; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+    .dot { width: 11px; height: 11px; border-radius: 9999px; }
+    .dot.r { background: #f87171; } .dot.y { background: #fbbf24; } .dot.g { background: #4ade80; }
+    .mockup-addr { margin-left: 12px; height: 18px; flex: 1; max-width: 240px; border-radius: 6px; background: #1c1c22; }
+    .mockup-body { display: flex; min-height: 260px; }
+    .mockup-side { width: 64px; background: #0f0f13; border-right: 1px solid #27272a; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+    .mockup-side .nav-item { height: 18px; border-radius: 6px; background: #1c1c22; }
+    .mockup-side .nav-item.active { background: linear-gradient(90deg, rgba(34,211,238,.5), rgba(139,92,246,.5)); }
+    .mockup-main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .line { height: 10px; border-radius: 6px; background: #1c1c22; }
+    .line.w-1\/3 { width: 33%; } .line.w-1\/2 { width: 50%; } .line.w-2\/3 { width: 66%; } .line.w-1\/4 { width: 25%; }
+    .mockup-card { border: 1px solid #27272a; border-radius: 10px; background: #101014; padding: 12px; display: flex; gap: 12px; align-items: center; }
+    .thumb { width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, #22d3ee, #8b5cf6); flex-shrink: 0; }
+    .waveform { display: flex; align-items: flex-end; gap: 3px; height: 40px; margin-top: auto; }
+    .waveform span { width: 4px; border-radius: 3px; background: linear-gradient(180deg, #22d3ee, #8b5cf6); animation: wave 1.1s ease-in-out infinite; }
+    @keyframes wave { 0%,100% { height: 20%; } 50% { height: 100%; } }
+    .mockup-btn { height: 30px; width: 120px; border-radius: 8px; background: linear-gradient(90deg, #22d3ee, #8b5cf6); }
+
+    /* ---------- Demo placeholder ---------- */
+    .demo-grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .play-btn { transition: transform .2s ease, box-shadow .2s ease; }
+    .play-btn:hover { transform: scale(1.08); }
+
+    /* ---------- FAQ accordion ---------- */
+    .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .faq-item.open .faq-answer { grid-template-rows: 1fr; }
+    .faq-answer-inner { overflow: hidden; }
+    .faq-chevron { transition: transform .3s ease; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+
+    /* ---------- Language switcher ---------- */
+    .lang-btn { transition: background .2s ease, color .2s ease; }
+    .lang-btn.active { background: linear-gradient(90deg, #22d3ee, #8b5cf6); color: #0a0a0a; }
+
+    /* ---------- Modal ---------- */
+    .eula-body h3 { font-size: .95rem; font-weight: 700; color: #f4f4f5; margin: 1.1rem 0 .4rem; }
+    .eula-body p { color: #a1a1aa; font-size: .85rem; line-height: 1.6; margin-bottom: .55rem; }
+    .eula-body a { color: #22d3ee; }
+    .eula-body .eula-note { color: #71717a; font-size: .75rem; border-top: 1px solid #27272a; padding-top: .75rem; margin-top: .9rem; }
+
+    /* ---------- Reveal on scroll ---------- */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="bg-[#09090b] min-h-screen">
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 border-b border-zinc-800/70 bg-[#09090b]/80 backdrop-blur-md">
+    <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" aria-label="Main">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0" aria-label="AI Wave Studio">
+        <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <path d="M2 16c3-6 5-6 8 0s5 6 8 0 5-6 8 0" stroke="url(#waveGrad)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M2 22c3-4 5-4 8 0s5 4 8 0 5-4 8 0" stroke="url(#waveGrad)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+        <span class="font-extrabold tracking-tight text-white text-[15px] sm:text-base">
+          AI <span class="gradient-text">WAVE</span> STUDIO
+        </span>
+      </a>
+
+      <!-- Anchor links (desktop) -->
+      <div class="hidden md:flex items-center gap-1">
+        <a href="#features" class="px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.features">Features</a>
+        <a href="#compare" class="px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.compare">Compare</a>
+        <a href="#pricing" class="px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" class="px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.faq">FAQ</a>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language switcher: EN | ES | RU -->
+        <div class="flex items-center rounded-lg border border-zinc-800 bg-[#121216] p-0.5 text-xs font-semibold" role="group" aria-label="Language" data-i18n-attr="aria-label:a11y.language">
+          <button type="button" class="lang-btn rounded-md px-2 py-1.5 text-zinc-400 hover:text-white" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn rounded-md px-2 py-1.5 text-zinc-400 hover:text-white" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn rounded-md px-2 py-1.5 text-zinc-400 hover:text-white" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+
+        <!-- Get Started -->
+        <a href="#pricing" class="btn btn-gradient hidden sm:inline-flex items-center rounded-lg px-4 py-2 text-sm" data-i18n="nav.getStarted">Get Started</a>
+
+        <!-- Mobile menu toggle -->
+        <button id="menu-toggle" type="button" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-i18n-attr="aria-label:a11y.menu">
+          <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden border-t border-zinc-800 bg-[#09090b]/95 backdrop-blur-md">
+      <div class="mx-auto max-w-7xl px-4 py-3 flex flex-col gap-1">
+        <a href="#features" class="mobile-link px-3 py-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.features">Features</a>
+        <a href="#compare" class="mobile-link px-3 py-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.compare">Compare</a>
+        <a href="#pricing" class="mobile-link px-3 py-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" class="mobile-link px-3 py-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 transition-colors" data-i18n="nav.faq">FAQ</a>
+        <a href="#pricing" class="mobile-link btn btn-gradient mt-1 px-3 py-2.5 rounded-lg text-center text-sm" data-i18n="nav.getStarted">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero-glow relative overflow-hidden">
+      <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24">
+        <div class="max-w-3xl mx-auto text-center">
+          <!-- Badge -->
+          <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-[#121216] px-4 py-1.5 text-xs sm:text-sm font-medium text-zinc-300 mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-60 animate-ping"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
+            </span>
+            <span data-i18n="hero.badge">100% Local AI • Windows &amp; Linux • Zero Monthly Fees</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]" data-i18n="hero.title">
+            Create multilingual YouTube videos on full autopilot — locally on your PC
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto" data-i18n="hero.subtitle">
+            Voiceover, FLUX illustration generation, EN/ES/RU translation and Full HD video assembly with subtitles in one click. No paid APIs, no limits.
+          </p>
+
+          <!-- CTAs -->
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="#pricing" class="btn btn-gradient w-full sm:w-auto rounded-xl px-7 py-3.5 text-base inline-flex items-center justify-center gap-2" data-i18n="hero.ctaPrimary">
+              Buy license — $29
+            </a>
+            <a href="#demo" class="btn btn-ghost w-full sm:w-auto rounded-xl px-7 py-3.5 text-base font-semibold inline-flex items-center justify-center gap-2" data-i18n="hero.ctaSecondary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              Watch demo
+            </a>
+          </div>
+        </div>
+
+        <!-- Main screenshot -->
+        <div class="mt-14 max-w-5xl mx-auto">
+          <div class="relative">
+            <!-- glow -->
+            <div class="absolute -inset-4 bg-gradient-to-r from-cyan-400/20 to-violet-500/20 blur-2xl rounded-3xl" aria-hidden="true"></div>
+
+            <div class="screenshot-frame relative mockup" style="aspect-ratio: 16 / 10;">
+              <!--
+                ================= MAIN SCREENSHOT INSERTION POINT =================
+                Drop your screenshot at:  assets/screenshot.png  (recommended 1920x1080 or 1920x1200, PNG/WebP)
+                The <img> below is shown on top of the CSS mockup; if the file is missing,
+                onerror removes it and the styled CSS mockup placeholder remains visible.
+
+                Replace/keep:
+                <img src="assets/screenshot.png" alt="..." class="absolute inset-0 w-full h-full object-cover object-top" ...>
+              -->
+              <!-- CSS mockup placeholder (shown when assets/screenshot.png is not yet added) -->
+              <div class="mockup absolute inset-0" aria-hidden="true">
+                <div class="mockup-bar">
+                  <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                  <span class="mockup-addr"></span>
+                </div>
+                <div class="mockup-body">
+                  <div class="mockup-side">
+                    <span class="nav-item active"></span>
+                    <span class="nav-item"></span>
+                    <span class="nav-item"></span>
+                    <span class="nav-item"></span>
+                    <span class="nav-item"></span>
+                  </div>
+                  <div class="mockup-main">
+                    <div class="flex items-center justify-between">
+                      <span class="line w-1/3" style="margin:0"></span>
+                      <span class="mockup-btn"></span>
+                    </div>
+                    <div class="mockup-card">
+                      <span class="thumb"></span>
+                      <div class="flex-1 flex flex-col gap-2">
+                        <span class="line w-2/3" style="margin:0"></span>
+                        <span class="line w-1/3" style="margin:0"></span>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div class="mockup-card"><span class="thumb"></span><span class="line w-2/3 flex-1" style="margin:0"></span></div>
+                      <div class="mockup-card"><span class="thumb"></span><span class="line w-2/3 flex-1" style="margin:0"></span></div>
+                    </div>
+                    <div class="mockup-card" style="background:#0d0d11">
+                      <div class="waveform" style="width:100%">
+                        <span style="height:30%;animation-delay:0s"></span><span style="height:60%;animation-delay:.1s"></span><span style="height:45%;animation-delay:.2s"></span><span style="height:80%;animation-delay:.3s"></span><span style="height:55%;animation-delay:.4s"></span><span style="height:95%;animation-delay:.5s"></span><span style="height:40%;animation-delay:.6s"></span><span style="height:70%;animation-delay:.7s"></span><span style="height:50%;animation-delay:.8s"></span><span style="height:85%;animation-delay:.9s"></span><span style="height:35%;animation-delay:1s"></span><span style="height:65%;animation-delay:1.1s"></span><span style="height:45%;animation-delay:1.2s"></span><span style="height:75%;animation-delay:1.3s"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Real screenshot (add assets/screenshot.png; removes itself on error, revealing the mockup) -->
+              <img src="assets/screenshot.png"
+                   alt="AI Wave Studio interface"
+                   data-i18n-attr="alt:hero.screenshotAlt"
+                   class="absolute inset-0 w-full h-full object-cover object-top"
+                   loading="lazy" decoding="async"
+                   onerror="this.remove()" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEMO ================= -->
+    <section id="demo" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-10 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="demo.kicker">Demo</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="demo.title">See it in action</h2>
+          <p class="mt-3 text-zinc-400" data-i18n="demo.subtitle">Watch AI Wave Studio turn a single prompt into a fully voiced, translated, subtitled video.</p>
+        </div>
+
+        <div class="max-w-4xl mx-auto reveal">
+          <div class="card relative overflow-hidden" style="aspect-ratio: 16 / 9;">
+            <!--
+              ================= DEMO VIDEO INSERTION POINT =================
+              The container is already 16:9. Insert ONE of the following inside it:
+
+              Option A — YouTube iframe (replace VIDEO_ID):
+              <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/VIDEO_ID"
+                      title="AI Wave Studio demo" frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen></iframe>
+
+              Option B — local video file (place e.g. assets/demo.mp4 + assets/demo-poster.jpg):
+              <video class="absolute inset-0 w-full h-full bg-black" controls poster="assets/demo-poster.jpg">
+                <source src="assets/demo.mp4" type="video/mp4" />
+              </video>
+
+              Then you can remove/hide the placeholder block below.
+            -->
+            <!-- Preview placeholder -->
+            <div class="demo-grid absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0b0b0e]">
+              <div class="absolute inset-0 bg-gradient-to-br from-cyan-400/10 via-transparent to-violet-500/10" aria-hidden="true"></div>
+              <button type="button" class="play-btn relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full gradient-bg flex items-center justify-center shadow-2xl shadow-violet-500/40" aria-label="Play demo" data-i18n-attr="aria-label:demo.play">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 text-[#0a0a0a] ml-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <span class="relative z-10 text-sm text-zinc-400 font-medium" data-i18n="demo.placeholder">Demo video preview</span>
+              <span class="relative z-10 text-xs text-zinc-600">16:9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COST COMPARISON ================= -->
+    <section id="compare" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-12 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="compare.kicker">Cost comparison</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="compare.title">One-time $29 vs. $864/year of cloud subscriptions</h2>
+          <p class="mt-3 text-zinc-400" data-i18n="compare.subtitle">Stop paying monthly for cloud AI. Everything runs locally on your hardware.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto reveal">
+          <!-- Cloud subscriptions -->
+          <div class="card p-7 border-red-900/30">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-zinc-200" data-i18n="compare.cloud.title">Cloud AI subscriptions</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20" data-i18n="compare.cloud.badge">$864 / year</span>
+            </div>
+            <p class="text-4xl font-extrabold text-zinc-400 line-through decoration-red-500/60 mb-1" data-i18n="compare.cloud.price">$864/year</p>
+            <p class="text-sm text-zinc-500 mb-5" data-i18n="compare.cloud.detail">ElevenLabs + Midjourney + translators</p>
+            <ul class="space-y-2.5 text-sm text-zinc-400">
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="compare.cloud.f1">Recurring monthly billing, forever</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="compare.cloud.f2">Usage limits &amp; queues</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="compare.cloud.f3">Your data sent to third-party servers</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="compare.cloud.f4">Stops working when offline</span></li>
+            </ul>
+          </div>
+
+          <!-- AI Wave Studio -->
+          <div class="card neon-card p-7">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-white">AI Wave Studio</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full gradient-bg text-[#0a0a0a]" data-i18n="compare.local.badge">$29 once, forever</span>
+            </div>
+            <p class="text-4xl font-extrabold gradient-text mb-1" data-i18n="compare.local.price">$29 once, forever</p>
+            <p class="text-sm text-zinc-500 mb-5" data-i18n="compare.local.detail">Runs locally on your hardware</p>
+            <ul class="space-y-2.5 text-sm text-zinc-300">
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="compare.local.f1">One-time payment, no subscription</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="compare.local.f2">No usage limits</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="compare.local.f3">100% offline, data stays on your PC</span></li>
+              <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="compare.local.f4">NVIDIA GPU or plain CPU</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Savings bar -->
+        <div class="max-w-4xl mx-auto mt-6 reveal">
+          <div class="card p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span class="text-sm text-zinc-400" data-i18n="compare.savingsLabel">Cost in one year</span>
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+              <div class="flex-1 sm:w-56"><div class="h-2 rounded-full bg-red-500/30"><div class="h-2 rounded-full bg-red-500" style="width:100%"></div></div><span class="text-xs text-zinc-500 mt-1 block text-right">$864</span></div>
+              <span class="text-zinc-600">vs</span>
+              <div class="flex-1 sm:w-24"><div class="h-2 rounded-full bg-zinc-800"><div class="h-2 rounded-full gradient-bg" style="width:3.4%"></div></div><span class="text-xs text-zinc-500 mt-1 block text-right">$29</span></div>
+              <span class="text-sm font-bold gradient-text whitespace-nowrap" data-i18n="compare.savings">Save $835</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section id="features" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-12 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="features.kicker">Key features</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="features.title">Everything you need to ship videos on autopilot</h2>
+          <p class="mt-3 text-zinc-400" data-i18n="features.subtitle">A complete local studio — from script to published, subtitled, multilingual video.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <!-- 1. Smart topic-based source discovery -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="features.f1.title">Smart topic-based source discovery</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.f1.desc">Just type any topic in words — local AI picks working RSS feeds and fresh articles.</p>
+          </div>
+
+          <!-- 2. Built-in scheduler (Autopilot) -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M9 2h6"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="features.f2.title">Built-in scheduler (Autopilot)</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.f2.desc">Runs on schedule (every hour, every 6 hours, or once a day) on Windows and Linux with no server setup.</p>
+          </div>
+
+          <!-- 3. One-click install -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="features.f3.title">One-click install</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.f3.desc">The wizard auto-downloads local neural networks (FLUX, Piper, Llama) for your GPU or plain CPU.</p>
+          </div>
+
+          <!-- 4. Multilingual out of the box -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="features.f4.title">Multilingual out of the box</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="features.f4.desc">One run produces ready videos in English, Spanish, and Russian with subtitles.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= NICHES (Which channels it's for) ================= -->
+    <section id="niches" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-12 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="niches.kicker">Use cases</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="niches.title">Which channels it's for</h2>
+          <p class="mt-3 text-zinc-400" data-i18n="niches.subtitle">Pick any topic — AI Wave Studio builds a full autopilot channel for it.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <!-- Tech & AI News -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6M12 16v4"/><path d="M8 8h8M8 11h5"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="niches.n1.title">Tech &amp; AI News</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="niches.n1.desc">Automated reviews of technology and AI breakthroughs.</p>
+          </div>
+
+          <!-- Crypto & Finance -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="niches.n2.title">Crypto &amp; Finance</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="niches.n2.desc">Daily market and finance summaries.</p>
+          </div>
+
+          <!-- Gaming & Entertainment -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M5 12.5h4"/><circle cx="16" cy="11" r="1"/><circle cx="18.5" cy="14" r="1"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="niches.n3.title">Gaming &amp; Entertainment</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="niches.n3.desc">Gaming, movies and pop-culture news.</p>
+          </div>
+
+          <!-- Faceless Shorts & Facts -->
+          <div class="card p-6 reveal">
+            <div class="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
+              <svg class="w-6 h-6 text-[#0a0a0a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1.5" data-i18n="niches.n4.title">Faceless Shorts &amp; Facts</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="niches.n4.desc">Educational roundups and facts on any topic.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRICING ================= -->
+    <section id="pricing" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-12 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="pricing.kicker">Pricing</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="pricing.title">Pay once. Own it forever.</h2>
+          <p class="mt-3 text-zinc-400" data-i18n="pricing.subtitle">No subscriptions, no monthly fees, no usage limits.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
+
+          <!-- Starter -->
+          <div class="card p-8 flex flex-col reveal">
+            <h3 class="text-lg font-semibold text-zinc-200" data-i18n="pricing.starter.name">Starter</h3>
+            <p class="text-sm text-zinc-500 mt-1" data-i18n="pricing.starter.tagline">Everything you need to start creating.</p>
+            <div class="mt-5 flex items-baseline gap-2">
+              <span class="text-4xl sm:text-5xl font-extrabold text-white">$19</span>
+              <span class="text-sm text-zinc-500" data-i18n="pricing.once">one-time</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm text-zinc-300 flex-1">
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.starter.f1">AI Wave Studio app (Windows .exe + Linux AppImage)</span></li>
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.starter.f2">Auto-install model wizard</span></li>
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.starter.f3">Launch instructions</span></li>
+            </ul>
+            <!-- LAVA.TOP LINK — REPLACE https://lava.top/REPLACE_STARTER_LINK with your Starter checkout URL -->
+            <a href="https://lava.top/REPLACE_STARTER_LINK" target="_blank" rel="noopener noreferrer"
+               class="btn btn-ghost mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block" data-i18n="pricing.starter.cta">
+              Buy Starter — $19
+            </a>
+          </div>
+
+          <!-- Pro Creator (highlighted) -->
+          <div class="card neon-card p-8 flex flex-col reveal relative">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 gradient-bg text-[#0a0a0a] text-xs font-bold px-3 py-1 rounded-full shadow-lg" data-i18n="pricing.pro.badge">Best Value</span>
+            <h3 class="text-lg font-semibold text-white" data-i18n="pricing.pro.name">Pro Creator</h3>
+            <p class="text-sm text-zinc-400 mt-1" data-i18n="pricing.pro.tagline">Maximum output, zero recurring cost.</p>
+            <div class="mt-5 flex items-baseline gap-2">
+              <span class="text-4xl sm:text-5xl font-extrabold gradient-text">$29</span>
+              <span class="text-sm text-zinc-500" data-i18n="pricing.once">one-time</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-sm text-zinc-200 flex-1">
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f1">Everything in Starter</span></li>
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f2">Pack of 100 proven FLUX / video prompts</span></li>
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f3">Vertical Shorts templates</span></li>
+              <li class="flex gap-2.5"><svg class="w-4 h-4 mt-0.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="pricing.pro.f4">Lifetime updates</span></li>
+            </ul>
+            <!-- LAVA.TOP LINK — REPLACE https://lava.top/REPLACE_PRO_LINK with your Pro checkout URL -->
+            <a href="https://lava.top/REPLACE_PRO_LINK" target="_blank" rel="noopener noreferrer"
+               class="btn btn-gradient mt-8 rounded-xl px-6 py-3.5 text-base font-semibold text-center block" data-i18n="pricing.pro.cta">
+              Buy Pro Creator — $29
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="py-16 sm:py-24 border-t border-zinc-900">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12 reveal">
+          <p class="text-sm font-semibold gradient-text mb-2" data-i18n="faq.kicker">FAQ</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight" data-i18n="faq.title">Frequently asked questions</h2>
+        </div>
+
+        <div class="space-y-3 reveal">
+          <!-- Q1 -->
+          <div class="faq-item card overflow-hidden" data-faq>
+            <button type="button" class="faq-question w-full flex items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">
+              <span class="font-semibold text-zinc-100" data-i18n="faq.q1">Will my laptop work without a discrete graphics card?</span>
+              <svg class="faq-chevron w-5 h-5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-answer" id="faq-a1" role="region" aria-labelledby="faq-q1">
+              <div class="faq-answer-inner"><p class="px-5 pb-5 text-sm text-zinc-400 leading-relaxed" data-i18n="faq.a1">Yes — there's an automatic CPU-only mode. The app detects your hardware and runs without a video card.</p></div>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="faq-item card overflow-hidden" data-faq>
+            <button type="button" class="faq-question w-full flex items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+              <span class="font-semibold text-zinc-100" data-i18n="faq.q2">Do I need to know how to code or configure a terminal?</span>
+              <svg class="faq-chevron w-5 h-5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-answer" id="faq-a2" role="region" aria-labelledby="faq-q2">
+              <div class="faq-answer-inner"><p class="px-5 pb-5 text-sm text-zinc-400 leading-relaxed" data-i18n="faq.a2">No — everything is installed with a single button inside the app. No terminal, no command line.</p></div>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="faq-item card overflow-hidden" data-faq>
+            <button type="button" class="faq-question w-full flex items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+              <span class="font-semibold text-zinc-100" data-i18n="faq.q3">How do I get the app after payment?</span>
+              <svg class="faq-chevron w-5 h-5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-answer" id="faq-a3" role="region" aria-labelledby="faq-q3">
+              <div class="faq-answer-inner"><p class="px-5 pb-5 text-sm text-zinc-400 leading-relaxed" data-i18n="faq.a3">Instantly. You get an immediate download link for the Windows installer and Linux AppImage right after payment.</p></div>
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="faq-item card overflow-hidden" data-faq>
+            <button type="button" class="faq-question w-full flex items-center justify-between gap-4 px-5 py-4 text-left" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
+              <span class="font-semibold text-zinc-100" data-i18n="faq.q4">Can I monetize created videos on YouTube/TikTok?</span>
+              <svg class="faq-chevron w-5 h-5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-answer" id="faq-a4" role="region" aria-labelledby="faq-q4">
+              <div class="faq-answer-inner"><p class="px-5 pb-5 text-sm text-zinc-400 leading-relaxed" data-i18n="faq.a4">Yes — commercially clean open models are used, and created videos come with a commercial license.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-zinc-800 mt-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs><linearGradient id="waveGradFooter" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+          <path d="M2 16c3-6 5-6 8 0s5 6 8 0 5-6 8 0" stroke="url(#waveGradFooter)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="font-bold text-white text-sm">AI WAVE STUDIO</span>
+      </div>
+
+      <p class="text-sm text-zinc-500 order-last sm:order-none" data-i18n="footer.rights">© 2026 AI Wave Studio. All rights reserved.</p>
+
+      <div class="flex items-center gap-5 text-sm">
+        <!-- EULA modal trigger -->
+        <button type="button" id="eula-open" class="text-zinc-400 hover:text-cyan-400 transition-colors" data-i18n="footer.terms">EULA / Terms of Use</button>
+        <!-- Telegram support link — REPLACE https://t.me/REPLACE_SUPPORT with your support chat -->
+        <a href="https://t.me/REPLACE_SUPPORT" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-zinc-400 hover:text-cyan-400 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.04 15.43l-.35 4.91c.5 0 .72-.21.99-.49l2.39-2.28 4.94 3.6c.91.5 1.56.24 1.8-.83l3.28-15.45c.3-1.35-.51-1.88-1.42-1.55L1.3 9.7c-1.34.53-1.32 1.28-.24 1.61l4.98 1.55L18.6 5.9c.54-.33 1.03-.15.63.2"/></svg>
+          <span data-i18n="footer.telegram">Support on Telegram</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= EULA MODAL ================= -->
+  <div id="eula-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="eula-title">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" data-eula-close></div>
+    <div class="relative mx-auto mt-[8vh] mb-8 w-[92%] max-w-2xl card bg-[#121216] max-h-[84vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+        <h3 id="eula-title" class="font-bold text-white" data-i18n="eula.title">EULA / Terms of Use</h3>
+        <button type="button" class="w-8 h-8 rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors" data-eula-close aria-label="Close" data-i18n-attr="aria-label:a11y.close">
+          <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="eula-body" class="eula-body px-5 py-4 overflow-y-auto"></div>
+      <div class="px-5 py-4 border-t border-zinc-800 flex justify-end">
+        <button type="button" class="btn btn-gradient rounded-lg px-5 py-2 text-sm" data-eula-close data-i18n="eula.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VANILLA JS ================= -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------------------------------------------------------------
+       TRANSLATION DICTIONARY (EN / ES / RU)
+       All UI text lives here; nothing is re-rendered on language change.
+    --------------------------------------------------------------- */
+    var translations = {
+      /* ---------- ENGLISH ---------- */
+      en: {
+        'meta.title': 'AI Wave Studio — Multilingual AI Video Generator, 100% Local',
+        'meta.description': 'AI Wave Studio: local desktop app that auto-generates multilingual YouTube & Shorts videos. FLUX.1-schnell visuals, Piper voiceover, EN/ES/RU translation, Full HD + subtitles. One-time license, no monthly fees.',
+
+        'nav.features': 'Features', 'nav.compare': 'Compare', 'nav.pricing': 'Pricing', 'nav.faq': 'FAQ', 'nav.getStarted': 'Get Started',
+        'a11y.language': 'Language', 'a11y.menu': 'Open menu', 'a11y.close': 'Close',
+
+        'hero.badge': '100% Local AI • Windows & Linux • Zero Monthly Fees',
+        'hero.title': 'Create autopilot channels on any topic — locally on your PC',
+        'hero.subtitle': 'AI Wave Studio finds fresh news online on your chosen topic, voiceovers it, illustrates it, translates to EN/ES/RU and assembles video on a schedule. 100% local, no paid APIs.',
+        'hero.ctaPrimary': 'Buy license — $29', 'hero.ctaSecondary': 'Watch demo',
+        'hero.screenshotAlt': 'AI Wave Studio interface screenshot',
+
+        'demo.kicker': 'Demo', 'demo.title': 'See it in action',
+        'demo.subtitle': 'Watch AI Wave Studio turn a single prompt into a fully voiced, translated, subtitled video.',
+        'demo.placeholder': 'Demo video preview', 'demo.play': 'Play demo',
+
+        'compare.kicker': 'Cost comparison', 'compare.title': 'One-time $29 vs. $864/year of cloud subscriptions',
+        'compare.subtitle': 'Stop paying monthly for cloud AI. Everything runs locally on your hardware.',
+        'compare.cloud.title': 'Cloud AI subscriptions', 'compare.cloud.badge': '$864 / year', 'compare.cloud.price': '$864/year',
+        'compare.cloud.detail': 'ElevenLabs + Midjourney + translators',
+        'compare.cloud.f1': 'Recurring monthly billing, forever', 'compare.cloud.f2': 'Usage limits & queues',
+        'compare.cloud.f3': 'Your data sent to third-party servers', 'compare.cloud.f4': 'Stops working when offline',
+        'compare.local.badge': '$29 once, forever', 'compare.local.price': '$29 once, forever',
+        'compare.local.detail': 'Runs locally on your hardware',
+        'compare.local.f1': 'One-time payment, no subscription', 'compare.local.f2': 'No usage limits',
+        'compare.local.f3': '100% offline, data stays on your PC', 'compare.local.f4': 'NVIDIA GPU or plain CPU',
+        'compare.savingsLabel': 'Cost in one year', 'compare.savings': 'Save $835',
+
+        'features.kicker': 'Key features', 'features.title': 'Everything you need to ship videos on autopilot',
+        'features.subtitle': 'A complete local studio — from script to published, subtitled, multilingual video.',
+        'features.f1.title': 'Smart topic-based source discovery', 'features.f1.desc': 'Just type any topic in words — local AI picks working RSS feeds and fresh articles.',
+        'features.f2.title': 'Built-in scheduler (Autopilot)', 'features.f2.desc': 'Runs on schedule (every hour, every 6 hours, or once a day) on Windows and Linux with no server setup.',
+        'features.f3.title': 'One-click install', 'features.f3.desc': 'The wizard auto-downloads local neural networks (FLUX, Piper, Llama) for your GPU or plain CPU.',
+        'features.f4.title': 'Multilingual out of the box', 'features.f4.desc': 'One run produces ready videos in English, Spanish, and Russian with subtitles.',
+
+        'niches.kicker': 'Use cases', 'niches.title': "Which channels it's for", 'niches.subtitle': 'Pick any topic — AI Wave Studio builds a full autopilot channel for it.',
+        'niches.n1.title': 'Tech & AI News', 'niches.n1.desc': 'Automated reviews of technology and AI breakthroughs.',
+        'niches.n2.title': 'Crypto & Finance', 'niches.n2.desc': 'Daily market and finance summaries.',
+        'niches.n3.title': 'Gaming & Entertainment', 'niches.n3.desc': 'Gaming, movies and pop-culture news.',
+        'niches.n4.title': 'Faceless Shorts & Facts', 'niches.n4.desc': 'Educational roundups and facts on any topic.',
+
+        'pricing.kicker': 'Pricing', 'pricing.title': 'Pay once. Own it forever.',
+        'pricing.subtitle': 'No subscriptions, no monthly fees, no usage limits.', 'pricing.once': 'one-time',
+        'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Everything you need to start creating.',
+        'pricing.starter.f1': 'AI Wave Studio app (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Auto-install model wizard', 'pricing.starter.f3': 'Launch instructions',
+        'pricing.starter.cta': 'Buy Starter — $19',
+        'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Best Value', 'pricing.pro.tagline': 'Maximum output, zero recurring cost.',
+        'pricing.pro.f1': 'Everything in Starter', 'pricing.pro.f2': 'Pack of 100 proven FLUX / video prompts', 'pricing.pro.f3': 'Vertical Shorts templates', 'pricing.pro.f4': 'Lifetime updates',
+        'pricing.pro.cta': 'Buy Pro Creator — $29',
+
+        'faq.kicker': 'FAQ', 'faq.title': 'Frequently asked questions',
+        'faq.q1': 'Will my laptop work without a discrete graphics card?', 'faq.a1': "Yes — there's an automatic CPU-only mode. The app detects your hardware and runs without a video card.",
+        'faq.q2': 'Do I need to know how to code or configure a terminal?', 'faq.a2': 'No — everything is installed with a single button inside the app. No terminal, no command line.',
+        'faq.q3': 'How do I get the app after payment?', 'faq.a3': 'Instantly. You get an immediate download link for the Windows installer and Linux AppImage right after payment.',
+        'faq.q4': 'Can I monetize created videos on YouTube/TikTok?', 'faq.a4': 'Yes — commercially clean open models are used, and created videos come with a commercial license.',
+
+        'footer.rights': '© 2026 AI Wave Studio. All rights reserved.', 'footer.terms': 'EULA / Terms of Use', 'footer.telegram': 'Support on Telegram',
+
+        'eula.title': 'EULA / Terms of Use', 'eula.close': 'Close',
+        'eula.html': eulaEN()
+      },
+
+      /* ---------- ESPAÑOL ---------- */
+      es: {
+        'meta.title': 'AI Wave Studio — Generador de vídeo IA multilingüe, 100% local',
+        'meta.description': 'AI Wave Studio: app de escritorio local que genera vídeos multilingües para YouTube y Shorts. Imágenes FLUX.1-schnell, locución Piper, traducción EN/ES/RU, Full HD + subtítulos. Licencia única, sin cuotas.',
+
+        'nav.features': 'Características', 'nav.compare': 'Comparar', 'nav.pricing': 'Precios', 'nav.faq': 'FAQ', 'nav.getStarted': 'Empezar',
+        'a11y.language': 'Idioma', 'a11y.menu': 'Abrir menú', 'a11y.close': 'Cerrar',
+
+        'hero.badge': '100% IA local • Windows y Linux • Sin cuotas mensuales',
+        'hero.title': 'Crea canales en piloto automático sobre cualquier tema — localmente en tu PC',
+        'hero.subtitle': 'AI Wave Studio encuentra noticias frescas en internet sobre el tema que elijas, les pone voz, las ilustra, las traduce a EN/ES/RU y monta el vídeo por horario. 100% local, sin APIs de pago.',
+        'hero.ctaPrimary': 'Comprar licencia — $29', 'hero.ctaSecondary': 'Ver demo',
+        'hero.screenshotAlt': 'Captura de la interfaz de AI Wave Studio',
+
+        'demo.kicker': 'Demo', 'demo.title': 'Míralo en acción',
+        'demo.subtitle': 'Mira cómo AI Wave Studio convierte un solo prompt en un vídeo con voz, traducido y subtitulado.',
+        'demo.placeholder': 'Vista previa del vídeo demo', 'demo.play': 'Reproducir demo',
+
+        'compare.kicker': 'Comparación de costes', 'compare.title': '$29 único vs. $864/año en suscripciones en la nube',
+        'compare.subtitle': 'Deja de pagar mensualmente por IA en la nube. Todo funciona localmente en tu hardware.',
+        'compare.cloud.title': 'IAs en la nube por suscripción', 'compare.cloud.badge': '$864 / año', 'compare.cloud.price': '$864/año',
+        'compare.cloud.detail': 'ElevenLabs + Midjourney + traductores',
+        'compare.cloud.f1': 'Facturación mensual recurrente, para siempre', 'compare.cloud.f2': 'Límites de uso y colas',
+        'compare.cloud.f3': 'Tus datos se envían a servidores de terceros', 'compare.cloud.f4': 'Deja de funcionar sin conexión',
+        'compare.local.badge': '$29 una vez, para siempre', 'compare.local.price': '$29 una sola vez, para siempre',
+        'compare.local.detail': 'Funciona localmente en tu hardware',
+        'compare.local.f1': 'Pago único, sin suscripción', 'compare.local.f2': 'Sin límites de uso',
+        'compare.local.f3': '100% offline, tus datos se quedan en tu PC', 'compare.local.f4': 'GPU NVIDIA o CPU normal',
+        'compare.savingsLabel': 'Coste en un año', 'compare.savings': 'Ahorra $835',
+
+        'features.kicker': 'Características', 'features.title': 'Todo lo que necesitas para publicar vídeos en automático',
+        'features.subtitle': 'Un estudio local completo — del guion al vídeo multilingüe publicado y subtitulado.',
+        'features.f1.title': 'Búsqueda inteligente de fuentes por tema', 'features.f1.desc': 'Solo escribes cualquier tema — la IA local elige feeds RSS activos y artículos recientes.',
+        'features.f2.title': 'Programador integrado (Piloto automático)', 'features.f2.desc': 'Funciona por horario (cada hora, cada 6 horas o una vez al día) en Windows y Linux sin configurar servidores.',
+        'features.f3.title': 'Instalación en 1 clic', 'features.f3.desc': 'El asistente descarga automáticamente redes neuronales locales (FLUX, Piper, Llama) para tu GPU o CPU normal.',
+        'features.f4.title': 'Multilingüe desde el primer momento', 'features.f4.desc': 'Una sola ejecución genera vídeos listos en inglés, español y ruso con subtítulos.',
+
+        'niches.kicker': 'Casos de uso', 'niches.title': 'Para qué canales sirve', 'niches.subtitle': 'Elige cualquier tema — AI Wave Studio construye un canal en piloto automático.',
+        'niches.n1.title': 'Tech & AI News', 'niches.n1.desc': 'Reseñas automáticas de tecnología y avances de IA.',
+        'niches.n2.title': 'Crypto & Finance', 'niches.n2.desc': 'Resúmenes diarios de mercados y finanzas.',
+        'niches.n3.title': 'Gaming & Entertainment', 'niches.n3.desc': 'Noticias de videojuegos, cine y cultura pop.',
+        'niches.n4.title': 'Faceless Shorts & Facts', 'niches.n4.desc': 'Recopilaciones educativas y curiosidades sobre cualquier tema.',
+
+        'pricing.kicker': 'Precios', 'pricing.title': 'Paga una vez. Es tuyo para siempre.',
+        'pricing.subtitle': 'Sin suscripciones, sin cuotas mensuales, sin límites de uso.', 'pricing.once': 'pago único',
+        'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Todo lo que necesitas para empezar a crear.',
+        'pricing.starter.f1': 'App AI Wave Studio (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Asistente de instalación automática de modelos', 'pricing.starter.f3': 'Instrucciones de inicio',
+        'pricing.starter.cta': 'Comprar Starter — $19',
+        'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Mejor valor', 'pricing.pro.tagline': 'Máximo rendimiento, cero coste recurrente.',
+        'pricing.pro.f1': 'Todo lo de Starter', 'pricing.pro.f2': 'Pack de 100 prompts probados para FLUX / vídeo', 'pricing.pro.f3': 'Plantillas verticales para Shorts', 'pricing.pro.f4': 'Actualizaciones de por vida',
+        'pricing.pro.cta': 'Comprar Pro Creator — $29',
+
+        'faq.kicker': 'FAQ', 'faq.title': 'Preguntas frecuentes',
+        'faq.q1': '¿Funcionará mi portátil sin tarjeta gráfica dedicada?', 'faq.a1': 'Sí, hay un modo automático solo para CPU. La app detecta tu hardware y funciona sin tarjeta gráfica.',
+        'faq.q2': '¿Necesito saber programar o configurar la terminal?', 'faq.a2': 'No, todo se instala con un solo botón dentro del programa. Sin terminal ni línea de comandos.',
+        'faq.q3': '¿Cómo recibo el programa tras el pago?', 'faq.a3': 'Al instante. Recibirás un enlace de descarga inmediato del instalador para Windows y la AppImage de Linux justo después del pago.',
+        'faq.q4': '¿Puedo monetizar los vídeos creados en YouTube/TikTok?', 'faq.a4': 'Sí, se usan modelos abiertos libres de derechos comerciales y los vídeos incluyen licencia comercial.',
+
+        'footer.rights': '© 2026 AI Wave Studio. Todos los derechos reservados.', 'footer.terms': 'EULA / Términos de uso', 'footer.telegram': 'Soporte en Telegram',
+
+        'eula.title': 'EULA / Términos de uso', 'eula.close': 'Cerrar',
+        'eula.html': eulaES()
+      },
+
+      /* ---------- РУССКИЙ ---------- */
+      ru: {
+        'meta.title': 'AI Wave Studio — мультиязычный ИИ-генератор видео, 100% локально',
+        'meta.description': 'AI Wave Studio: десктопная программа для локальной автоматической генерации мультиязычных видео для YouTube и Shorts. FLUX.1-schnell, озвучка Piper, перевод EN/ES/RU, Full HD + субтитры. Разовая лицензия, без подписок.',
+
+        'nav.features': 'Возможности', 'nav.compare': 'Сравнение', 'nav.pricing': 'Тарифы', 'nav.faq': 'FAQ', 'nav.getStarted': 'Начать',
+        'a11y.language': 'Язык', 'a11y.menu': 'Открыть меню', 'a11y.close': 'Закрыть',
+
+        'hero.badge': '100% локальный ИИ • Windows и Linux • Без ежемесячных платежей',
+        'hero.title': 'Создавайте автопилот-каналы на любую тему — локально на вашем ПК',
+        'hero.subtitle': 'AI Wave Studio сама находит свежие новости в интернете по выбранной теме, озвучивает, иллюстрирует, переводит на EN/ES/RU и монтирует видео по расписанию. 100% локально, без платных API.',
+        'hero.ctaPrimary': 'Купить лицензию — $29', 'hero.ctaSecondary': 'Смотреть демо',
+        'hero.screenshotAlt': 'Скриншот интерфейса AI Wave Studio',
+
+        'demo.kicker': 'Демо', 'demo.title': 'Посмотрите в деле',
+        'demo.subtitle': 'Смотрите, как AI Wave Studio превращает один промпт в готовое видео с озвучкой, переводом и субтитрами.',
+        'demo.placeholder': 'Превью демо-видео', 'demo.play': 'Воспроизвести демо',
+
+        'compare.kicker': 'Сравнение затрат', 'compare.title': 'Разово $29 против $864/год облачных подписок',
+        'compare.subtitle': 'Хватит платить ежемесячно за облачный ИИ. Всё работает локально на вашем железе.',
+        'compare.cloud.title': 'Облачные нейросети по подписке', 'compare.cloud.badge': '$864 / год', 'compare.cloud.price': '$864/год',
+        'compare.cloud.detail': 'ElevenLabs + Midjourney + переводчики',
+        'compare.cloud.f1': 'Ежемесячные списания бесконечно', 'compare.cloud.f2': 'Лимиты использования и очереди',
+        'compare.cloud.f3': 'Ваши данные уходят на сторонние серверы', 'compare.cloud.f4': 'Не работает без интернета',
+        'compare.local.badge': '$29 один раз навсегда', 'compare.local.price': '$29 один раз навсегда',
+        'compare.local.detail': 'Работает локально на вашем железе',
+        'compare.local.f1': 'Единоразовая оплата, без подписки', 'compare.local.f2': 'Без лимитов использования',
+        'compare.local.f3': '100% оффлайн, данные остаются на вашем ПК', 'compare.local.f4': 'NVIDIA GPU или обычный CPU',
+        'compare.savingsLabel': 'Затраты за год', 'compare.savings': 'Экономия $835',
+
+        'features.kicker': 'Ключевые возможности', 'features.title': 'Всё нужное для выпуска видео на автопилоте',
+        'features.subtitle': 'Полноценная локальная студия — от сценария до опубликованного мультиязычного видео с субтитрами.',
+        'features.f1.title': 'Умный автопоиск источников по теме', 'features.f1.desc': 'Просто вводишь любую тему словами — локальный ИИ сам подбирает рабочие RSS-ленты и свежие статьи.',
+        'features.f2.title': 'Встроенный планировщик (Автопилот)', 'features.f2.desc': 'Работает по расписанию (каждый час, каждые 6 часов или раз в день) на Windows и Linux без настройки серверов.',
+        'features.f3.title': 'Установка в 1 клик', 'features.f3.desc': 'Мастер сам скачивает локальные нейросети (FLUX, Piper, Llama) под твою видеокарту или обычный процессор.',
+        'features.f4.title': 'Мультиязычность из коробки', 'features.f4.desc': 'Один запуск даёт готовые видео сразу на английском, испанском и русском языках с субтитрами.',
+
+        'niches.kicker': 'Сценарии использования', 'niches.title': 'Для каких каналов подходит', 'niches.subtitle': 'Выберите любую тему — AI Wave Studio соберёт полноценный автопилот-канал.',
+        'niches.n1.title': 'Tech & AI News', 'niches.n1.desc': 'Авто-обзоры технологий и новинок нейросетей.',
+        'niches.n2.title': 'Crypto & Finance', 'niches.n2.desc': 'Ежедневные сводки рынков и финансов.',
+        'niches.n3.title': 'Gaming & Entertainment', 'niches.n3.desc': 'Новости игр, кино и поп-культуры.',
+        'niches.n4.title': 'Faceless Shorts & Facts', 'niches.n4.desc': 'Познавательные подборки и факты по любой теме.',
+
+        'pricing.kicker': 'Тарифы', 'pricing.title': 'Заплати один раз. Владей навсегда.',
+        'pricing.subtitle': 'Без подписок, без ежемесячных платежей, без лимитов.', 'pricing.once': 'единоразово',
+        'pricing.starter.name': 'Starter', 'pricing.starter.tagline': 'Всё необходимое, чтобы начать создавать.',
+        'pricing.starter.f1': 'Программа AI Wave Studio (Windows .exe + Linux AppImage)', 'pricing.starter.f2': 'Мастер автоустановки моделей', 'pricing.starter.f3': 'Инструкция запуска',
+        'pricing.starter.cta': 'Купить Starter — $19',
+        'pricing.pro.name': 'Pro Creator', 'pricing.pro.badge': 'Best Value', 'pricing.pro.tagline': 'Максимум результата, ноль повторяющихся расходов.',
+        'pricing.pro.f1': 'Всё из Starter', 'pricing.pro.f2': 'Пак из 100 проверенных промптов для FLUX/видео', 'pricing.pro.f3': 'Шаблоны для вертикальных Shorts', 'pricing.pro.f4': 'Пожизненные обновления',
+        'pricing.pro.cta': 'Купить Pro Creator — $29',
+
+        'faq.kicker': 'FAQ', 'faq.title': 'Частые вопросы',
+        'faq.q1': 'Потянет ли мой ноутбук без дискретной видеокарты?', 'faq.a1': 'Да, есть автоматический режим для CPU. Программа сама определяет оборудование и работает без видеокарты.',
+        'faq.q2': 'Нужно ли уметь программировать или настраивать терминал?', 'faq.a2': 'Нет, всё ставится одной кнопкой в окне программы. Без терминала и командной строки.',
+        'faq.q3': 'Как я получу программу после оплаты?', 'faq.a3': 'Мгновенная загрузка установщика для Windows и Linux сразу после оплаты.',
+        'faq.q4': 'Можно ли монетизировать созданные ролики на YouTube/TikTok?', 'faq.a4': 'Да, используются коммерчески чистые открытые модели, а на созданные видео предоставляется коммерческая лицензия.',
+
+        'footer.rights': '© 2026 AI Wave Studio. Все права защищены.', 'footer.terms': 'Пользовательское соглашение (EULA)', 'footer.telegram': 'Поддержка в Telegram',
+
+        'eula.title': 'EULA / Пользовательское соглашение', 'eula.close': 'Закрыть',
+        'eula.html': eulaRU()
+      }
+    };
+
+    /* ---------- EULA bodies (editable HTML, translated) ---------- */
+    function eulaEN() {
+      return ''
+        + '<h3>1. Agreement</h3><p>This End User License Agreement ("Agreement") is between you ("User") and AI Wave Studio ("Licensor"). By installing or using the software ("Software"), you agree to these terms.</p>'
+        + '<h3>2. License grant</h3><p>Licensor grants you a perpetual, non-exclusive, non-transferable license to install and use one copy of the Software for personal or commercial projects. The license is purchased as a one-time payment; no subscription is required. "Pro Creator" extras (prompt packs, templates, lifetime updates where offered) are delivered digitally.</p>'
+        + '<h3>3. Generated content</h3><p>You own the videos, audio and images you create with the Software. Content generated locally with bundled open models may be used commercially, including on YouTube, TikTok and Shorts, provided you comply with each underlying model license and applicable platform rules. You are responsible for your outputs.</p>'
+        + '<h3>4. Restrictions</h3><p>You may not resell, sublicense or redistribute the Software itself, remove proprietary notices, or reverse engineer proprietary components. You may not use the Software to create unlawful content or to infringe third-party rights.</p>'
+        + '<h3>5. Ownership</h3><p>The Software and accompanying materials remain the property of Licensor. Bundled open-source models remain under their respective licenses.</p>'
+        + '<h3>6. Privacy &amp; offline</h3><p>The Software runs locally. No data is sent to the cloud by default. Any optional network use is under your control.</p>'
+        + '<h3>7. Payments &amp; delivery</h3><p>Payments are processed by a third-party payment provider. Delivery of installers is digital and typically immediate after payment. Refund terms are those of the payment provider. Any placeholder purchase links must be replaced by the seller with real checkout URLs.</p>'
+        + '<h3>8. No warranty</h3><p>The Software is provided "AS IS" without warranty of any kind, express or implied, including fitness for a particular purpose and non-infringement.</p>'
+        + '<h3>9. Limitation of liability</h3><p>To the maximum extent permitted by law, Licensor is not liable for any indirect, incidental or consequential damages, or for loss of data or profits.</p>'
+        + '<h3>10. Termination</h3><p>This Agreement terminates automatically if you breach it. Upon termination you must stop using the Software and delete its copies.</p>'
+        + '<h3>11. Governing law</h3><p>This Agreement is governed by applicable law, without prejudice to mandatory consumer protections. (Template placeholder.)</p>'
+        + '<h3>12. Contact</h3><p>Support: <a href="https://t.me/REPLACE_SUPPORT" target="_blank" rel="noopener">Telegram</a>. <!-- REPLACE_SUPPORT --></p>'
+        + '<p class="eula-note"><em>This is a ready-to-edit template, not legal advice. Replace with your final, reviewed terms before launch.</em></p>';
+    }
+    function eulaES() {
+      return ''
+        + '<h3>1. Acuerdo</h3><p>Este Acuerdo de Licencia de Usuario Final ("Acuerdo") es entre usted ("Usuario") y AI Wave Studio ("Licenciante"). Al instalar o usar el software ("Software"), acepta estos términos.</p>'
+        + '<h3>2. Concesión de licencia</h3><p>El Licenciante le concede una licencia perpetua, no exclusiva e intransferible para instalar y usar una copia del Software en proyectos personales o comerciales. La licencia se compra como pago único; no se requiere suscripción. Los extras de "Pro Creator" (packs de prompts, plantillas, actualizaciones de por vida donde se ofrecen) se entregan digitalmente.</p>'
+        + '<h3>3. Contenido generado</h3><p>Usted es propietario de los vídeos, audios e imágenes que crea con el Software. El contenido generado localmente con modelos abiertos incluidos puede usarse comercialmente, incluso en YouTube, TikTok y Shorts, siempre que cumpla las licencias de cada modelo y las reglas de la plataforma. Usted es responsable de sus resultados.</p>'
+        + '<h3>4. Restricciones</h3><p>No puede revender, sublicenciar ni redistribuir el Software, eliminar avisos de propiedad ni aplicar ingeniería inversa a componentes propietarios. No puede usar el Software para crear contenido ilegal ni infringir derechos de terceros.</p>'
+        + '<h3>5. Propiedad</h3><p>El Software y los materiales adjuntos siguen siendo propiedad del Licenciante. Los modelos de código abierto incluidos permanecen bajo sus respectivas licencias.</p>'
+        + '<h3>6. Privacidad y offline</h3><p>El Software se ejecuta localmente. No se envían datos a la nube por defecto. Cualquier uso de red opcional está bajo su control.</p>'
+        + '<h3>7. Pagos y entrega</h3><p>Los pagos los procesa un proveedor externo. La entrega de instaladores es digital y suele ser inmediata tras el pago. Las condiciones de reembolso son las del proveedor de pago. Cualquier enlace de compra de marcador debe ser reemplazado por el vendedor.</p>'
+        + '<h3>8. Sin garantía</h3><p>El Software se proporciona "TAL CUAL", sin garantía de ningún tipo, expresa o implícita, incluida idoneidad para un fin particular y no infracción.</p>'
+        + '<h3>9. Limitación de responsabilidad</h3><p>En la máxima medida permitida por la ley, el Licenciante no responde de daños indirectos, incidentales o consecuentes, ni de pérdida de datos o beneficios.</p>'
+        + '<h3>10. Terminación</h3><p>Este Acuerdo termina automáticamente si usted lo incumple. Al terminar, debe dejar de usar el Software y eliminar sus copias.</p>'
+        + '<h3>11. Legislación aplicable</h3><p>Este Acuerdo se rige por la legislación aplicable, sin perjuicio de las protecciones obligatorias del consumidor. (Marcador de plantilla.)</p>'
+        + '<h3>12. Contacto</h3><p>Soporte: <a href="https://t.me/REPLACE_SUPPORT" target="_blank" rel="noopener">Telegram</a>. <!-- REPLACE_SUPPORT --></p>'
+        + '<p class="eula-note"><em>Esta es una plantilla editable, no asesoramiento legal. Reemplácela por sus términos finales revisados antes del lanzamiento.</em></p>';
+    }
+    function eulaRU() {
+      return ''
+        + '<h3>1. Соглашение</h3><p>Настоящее Лицензионное соглашение с конечным пользователем («Соглашение») заключается между вами («Пользователь») и AI Wave Studio («Лицензиар»). Устанавливая или используя программное обеспечение («ПО»), вы принимаете эти условия.</p>'
+        + '<h3>2. Предоставление лицензии</h3><p>Лицензиар предоставляет вам бессрочную, неисключительную, непередаваемую лицензию на установку и использование одной копии ПО для личных или коммерческих проектов. Лицензия приобретается единоразовым платежом; подписка не требуется. Дополнительные материалы «Pro Creator» (пакеты промптов, шаблоны, пожизненные обновления, если предлагаются) поставляются в цифровом виде.</p>'
+        + '<h3>3. Созданный контент</h3><p>Вы владеете видео, аудио и изображениями, созданными с помощью ПО. Контент, созданный локально на встроенных открытых моделях, можно использовать коммерчески, в том числе на YouTube, TikTok и Shorts, при условии соблюдения лицензий каждой модели и правил платформ. Вы несёте ответственность за свои результаты.</p>'
+        + '<h3>4. Ограничения</h3><p>Нельзя перепродавать, сублицензировать или распространять само ПО, удалять уведомления о правах или осуществлять обратную разработку проприетарных компонентов. Нельзя использовать ПО для создания незаконного контента или нарушения прав третьих лиц.</p>'
+        + '<h3>5. Собственность</h3><p>ПО и сопутствующие материалы остаются собственностью Лицензиара. Встроенные модели с открытым исходным кодом остаются под соответствующими лицензиями.</p>'
+        + '<h3>6. Приватность и оффлайн</h3><p>ПО работает локально. По умолчанию данные не отправляются в облако. Любое дополнительное использование сети под вашим контролем.</p>'
+        + '<h3>7. Оплата и поставка</h3><p>Платежи обрабатываются сторонним платёжным провайдером. Поставка установщиков цифровая и обычно мгновенна после оплаты. Условия возврата определяются платёжным провайдером. Заглушки ссылок оплаты должны быть заменены продавцом на реальные URL.</p>'
+        + '<h3>8. Отсутствие гарантий</h3><p>ПО предоставляется «КАК ЕСТЬ», без каких-либо гарантий, явных или подразумеваемых, включая пригодность для конкретной цели и ненарушение прав.</p>'
+        + '<h3>9. Ограничение ответственности</h3><p>В максимальной степени, разрешённой законом, Лицензиар не несёт ответственности за любые косвенные, случайные или последующие убытки, а также за потерю данных или прибыли.</p>'
+        + '<h3>10. Прекращение</h3><p>Соглашение прекращается автоматически при его нарушении. После прекращения вы должны прекратить использование ПО и удалить его копии.</p>'
+        + '<h3>11. Применимое право</h3><p>Соглашение регулируется применимым правом без ущерба для обязательных гарантий защиты прав потребителей. (Заглушка шаблона.)</p>'
+        + '<h3>12. Контакты</h3><p>Поддержка: <a href="https://t.me/REPLACE_SUPPORT" target="_blank" rel="noopener">Telegram</a>. <!-- REPLACE_SUPPORT --></p>'
+        + '<p class="eula-note"><em>Это готовый к редактированию шаблон, а не юридическая консультация. Замените его финальным проверенным текстом перед запуском.</em></p>';
+    }
+
+    /* ---------------------------------------------------------------
+       i18n engine
+    --------------------------------------------------------------- */
+    var STORAGE_KEY = 'aiwave-lang';
+    var currentLang = 'en';
+
+    function t(key) {
+      var dict = translations[currentLang] || translations.en;
+      if (dict && key in dict) return dict[key];
+      if (translations.en && key in translations.en) return translations.en[key];
+      return key;
+    }
+
+    function detectLang() {
+      // 1. Previously chosen language
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && translations[saved]) return saved;
+      } catch (e) { /* storage unavailable */ }
+      // 2. Browser language auto-detection, fallback EN
+      var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+      if (nav.indexOf('ru') === 0) return 'ru';
+      if (nav.indexOf('es') === 0) return 'es';
+      return 'en'; // fallback
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+
+      // Plain text
+      var nodes = document.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+      }
+      // Attribute translation: data-i18n-attr="attr:key;attr2:key2"
+      var attrNodes = document.querySelectorAll('[data-i18n-attr]');
+      for (var j = 0; j < attrNodes.length; j++) {
+        var spec = attrNodes[j].getAttribute('data-i18n-attr').split(';');
+        for (var k = 0; k < spec.length; k++) {
+          var pair = spec[k].split(':');
+          if (pair.length === 2) attrNodes[j].setAttribute(pair[0].trim(), t(pair[1].trim()));
+        }
+      }
+      // Document meta
+      document.title = t('meta.title');
+      var meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute('content', t('meta.description'));
+      // EULA body (HTML)
+      var eulaBody = document.getElementById('eula-body');
+      if (eulaBody) eulaBody.innerHTML = t('eula.html');
+      // Switcher state
+      var langBtns = document.querySelectorAll('.lang-btn');
+      for (var m = 0; m < langBtns.length; m++) {
+        var active = langBtns[m].getAttribute('data-lang') === currentLang;
+        langBtns[m].classList.toggle('active', active);
+        langBtns[m].setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    function setLang(lang) {
+      if (!translations[lang]) lang = 'en';
+      currentLang = lang;
+      try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+      applyTranslations();
+    }
+
+    // Wire up language switcher
+    var langButtons = document.querySelectorAll('.lang-btn');
+    for (var li = 0; li < langButtons.length; li++) {
+      langButtons[li].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+    }
+
+    /* ---------------------------------------------------------------
+       FAQ accordion
+    --------------------------------------------------------------- */
+    var faqItems = document.querySelectorAll('[data-faq]');
+    for (var f = 0; f < faqItems.length; f++) {
+      var btn = faqItems[f].querySelector('.faq-question');
+      btn.addEventListener('click', function () {
+        var item = this.closest('.faq-item');
+        var isOpen = item.classList.contains('open');
+        // close others
+        for (var x = 0; x < faqItems.length; x++) {
+          faqItems[x].classList.remove('open');
+          faqItems[x].querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        }
+        if (!isOpen) {
+          item.classList.add('open');
+          this.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------------
+       EULA modal
+    --------------------------------------------------------------- */
+    var eulaModal = document.getElementById('eula-modal');
+    var eulaOpen = document.getElementById('eula-open');
+    var lastFocus = null;
+
+    function openEula() {
+      lastFocus = document.activeElement;
+      eulaModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      var closeBtn = eulaModal.querySelector('[data-eula-close]');
+      if (closeBtn) closeBtn.focus();
+    }
+    function closeEula() {
+      eulaModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    if (eulaOpen) eulaOpen.addEventListener('click', openEula);
+    var eulaClosers = eulaModal.querySelectorAll('[data-eula-close]');
+    for (var c = 0; c < eulaClosers.length; c++) eulaClosers[c].addEventListener('click', closeEula);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !eulaModal.classList.contains('hidden')) closeEula();
+    });
+
+    /* ---------------------------------------------------------------
+       Mobile menu
+    --------------------------------------------------------------- */
+    var menuToggle = document.getElementById('menu-toggle');
+    var mobileMenu = document.getElementById('mobile-menu');
+    var iconOpen = document.getElementById('menu-icon-open');
+    var iconClose = document.getElementById('menu-icon-close');
+
+    function setMenu(open) {
+      mobileMenu.classList.toggle('hidden', !open);
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+    }
+    if (menuToggle) {
+      menuToggle.addEventListener('click', function () { setMenu(mobileMenu.classList.contains('hidden')); });
+    }
+    var mobileLinks = document.querySelectorAll('.mobile-link');
+    for (var n = 0; n < mobileLinks.length; n++) mobileLinks[n].addEventListener('click', function () { setMenu(false); });
+
+    /* ---------------------------------------------------------------
+       Scroll reveal
+    --------------------------------------------------------------- */
+    var reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+        });
+      }, { threshold: 0.12 });
+      for (var r = 0; r < reveals.length; r++) io.observe(reveals[r]);
+    } else {
+      for (var r2 = 0; r2 < reveals.length; r2++) reveals[r2].classList.add('visible');
+    }
+
+    /* ---------------------------------------------------------------
+       Init
+    --------------------------------------------------------------- */
+    currentLang = detectLang();
+    applyTranslations();
+
+  })();
+  </script>
+</body>
+</html>
